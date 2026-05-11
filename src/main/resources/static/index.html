@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExamAI — Daxil ol</title>
+    <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-layer"></div>
+<div class="bg-circles">
+    <span></span><span></span><span></span><span></span>
+</div>
+
+<!-- Main -->
+<div class="page-wrap">
+    <div class="auth-card">
+
+        <!-- Brand -->
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/>
+                    <path d="M6 12v5c0 2.21 2.686 4 6 4s6-1.79 6-4v-5"/>
+                </svg>
+            </div>
+            <div class="brand-title">ExamAI</div>
+            <div class="brand-subtitle">Ağıllı imtahan platforması</div>
+        </div>
+
+        <!-- Role Selector -->
+        <div class="role-selector" id="roleSelector">
+            <button class="role-btn active" data-role="teacher" onclick="switchRole('teacher')">
+                <svg viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Müəllim
+            </button>
+            <button class="role-btn" data-role="student" onclick="switchRole('student')">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+                Şagird
+            </button>
+        </div>
+
+        <!-- Alert -->
+        <div class="alert alert-error" id="alertBox">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
+            <span id="alertText">Xəta baş verdi.</span>
+        </div>
+
+        <!-- ===== TEACHER LOGIN FORM ===== -->
+        <div id="teacherSection">
+            <div class="section-heading">Müəllim girişi</div>
+
+            <form class="auth-form" id="teacherLoginForm" onsubmit="handleTeacherLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <div class="input-wrap">
+                        <input
+                                type="email"
+                                class="form-control"
+                                id="teacherEmail"
+                                placeholder="email@example.com"
+                                autocomplete="email"
+                                required
+                        />
+                        <svg class="input-icon" viewBox="0 0 24 24">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                    </div>
+                    <span class="error-msg" id="teacherEmailErr">Düzgün email daxil edin.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Şifrə</label>
+                    <div class="input-wrap">
+                        <input
+                                type="password"
+                                class="form-control"
+                                id="teacherPassword"
+                                placeholder="••••••••"
+                                autocomplete="current-password"
+                                required
+                        />
+                        <svg class="input-icon" viewBox="0 0 24 24">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <button type="button" class="toggle-pass" onclick="togglePassword('teacherPassword', this)">
+                            <svg viewBox="0 0 24 24" id="eyeTeacher">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="error-msg" id="teacherPassErr">Şifrə 6 simvoldan az ola bilməz.</span>
+                </div>
+
+                <button type="submit" class="btn-primary" id="teacherLoginBtn">
+                    <span class="btn-text">Daxil ol</span>
+                    <div class="btn-spinner"></div>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Hesabınız yoxdur?
+                <a href="#" onclick="openRegisterModal(event)">Qeydiyyat</a>
+            </div>
+        </div>
+
+        <!-- ===== STUDENT LOGIN FORM ===== -->
+        <div id="studentSection" style="display:none;">
+            <div class="section-heading">Şagird girişi</div>
+
+            <form class="auth-form" id="studentLoginForm" onsubmit="handleStudentLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Ad və Soyad</label>
+                    <div class="input-wrap">
+                        <input
+                                type="text"
+                                class="form-control"
+                                id="studentName"
+                                placeholder="Adınızı daxil edin"
+                                autocomplete="name"
+                                required
+                        />
+                        <svg class="input-icon" viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <span class="error-msg" id="studentNameErr">Ad Soyad daxil edin.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Sinif kodu</label>
+                    <div class="input-wrap">
+                        <input
+                                type="text"
+                                class="form-control"
+                                id="studentCode"
+                                placeholder="ABC-123"
+                                maxlength="7"
+                                autocomplete="off"
+                                required
+                                oninput="formatRoomCode(this)"
+                        />
+                        <svg class="input-icon" viewBox="0 0 24 24">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        </svg>
+                    </div>
+                    <span class="error-msg" id="studentCodeErr">Düzgün sinif kodu daxil edin.</span>
+                </div>
+
+                <button type="submit" class="btn-primary" id="studentLoginBtn">
+                    <span class="btn-text">Sinifə qoşul</span>
+                    <div class="btn-spinner"></div>
+                </button>
+            </form>
+        </div>
+
+    </div><!-- /.auth-card -->
+</div><!-- /.page-wrap -->
+
+
+<!-- ===== REGISTER MODAL ===== -->
+<div class="modal-overlay" id="registerModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span class="modal-title">Müəllim qeydiyyatı</span>
+            <button class="modal-close" onclick="closeRegisterModal()">
+                <svg viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="alert alert-error" id="regAlertBox" style="margin-bottom:16px;">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
+            <span id="regAlertText">Xəta baş verdi.</span>
+        </div>
+
+        <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label class="form-label">Ad</label>
+                <div class="input-wrap">
+                    <input type="text" class="form-control" id="regFirstName" placeholder="Adınız" required />
+                    <svg class="input-icon" viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Soyad</label>
+                <div class="input-wrap">
+                    <input type="text" class="form-control" id="regLastName" placeholder="Soyadınız" required />
+                    <svg class="input-icon" viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <div class="input-wrap">
+                    <input type="email" class="form-control" id="regEmail" placeholder="email@example.com" required />
+                    <svg class="input-icon" viewBox="0 0 24 24">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                        <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Müəllim kodu</label>
+                <div class="input-wrap">
+                    <input type="text" class="form-control" id="regTeacherCode"
+                           placeholder="Müəllim qeydiyyat kodu" required />
+                    <svg class="input-icon" viewBox="0 0 24 24">
+                        <path d="M21 2H3v16h5v4l4-4h9V2z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Şifrə</label>
+                <div class="input-wrap">
+                    <input type="password" class="form-control" id="regPassword" placeholder="••••••••" required />
+                    <svg class="input-icon" viewBox="0 0 24 24">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <button type="button" class="toggle-pass" onclick="togglePassword('regPassword', this)">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="registerBtn">
+                <span class="btn-text">Qeydiyyatdan keç</span>
+                <div class="btn-spinner"></div>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+ALTER TABLE student_works ADD COLUMN IF NOT EXISTS teacher_score INTEGER;

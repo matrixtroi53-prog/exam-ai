@@ -1,0 +1,1 @@
+ALTER TABLE exam_rooms ADD COLUMN IF NOT EXISTS activated_at TIMESTAMP;

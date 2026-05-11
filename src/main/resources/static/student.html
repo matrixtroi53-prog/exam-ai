@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExamAI — İmtahan</title>
+    <link rel="stylesheet" href="css/student.css" />
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header class="exam-header" id="examHeader">
+    <div class="header-brand">
+        <div class="header-logo">
+            <svg viewBox="0 0 24 24">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/>
+                <path d="M6 12v5c0 2.21 2.686 4 6 4s6-1.79 6-4v-5"/>
+            </svg>
+        </div>
+        <span class="header-brand-name">ExamAI</span>
+    </div>
+
+    <div class="exam-info" id="examInfoBar" style="display:none;">
+        <div class="exam-room-title" id="headerRoomTitle">—</div>
+        <div class="exam-badges">
+            <span class="lang-badge" id="headerLang">—</span>
+            <span class="time-badge" id="headerTimer">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="timerDisplay">—</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <div class="student-chip" id="studentChip" style="display:none;">
+            <div class="student-avatar" id="studentAvatar">?</div>
+            <span id="studentNameDisplay">—</span>
+        </div>
+        <button class="btn-exit" id="btnExit" style="display:none;" onclick="confirmExit()">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Çıxış
+        </button>
+    </div>
+</header>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="main-area">
+
+    <!-- ── WAITING ── -->
+    <div class="page" id="pg-waiting" style="display:flex;">
+        <div class="center-card">
+            <div class="card-icon blue">
+                <svg viewBox="0 0 24 24">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/>
+                    <path d="M6 12v5c0 2.21 2.686 4 6 4s6-1.79 6-4v-5"/>
+                </svg>
+            </div>
+            <h2>İmtahana Hazırsınız?</h2>
+            <p class="card-desc">Müəllim tərəfindən verilən sinif kodunu daxil edin.</p>
+
+            <div class="alert alert-error" id="joinAlert">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <span id="joinAlertText">Xəta baş verdi.</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ad və Soyad</label>
+                <div class="input-wrap">
+                    <input type="text" class="form-control" id="joinName" placeholder="Adınızı daxil edin" autocomplete="name" />
+                    <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Sinif kodu</label>
+                <div class="input-wrap">
+                    <input type="text" class="form-control code-input" id="joinCode"
+                           placeholder="ABC-123" maxlength="7"
+                           oninput="formatCode(this)" autocomplete="off" />
+                    <svg class="input-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="joinBtn" onclick="joinRoom()">
+                <span class="btn-text">Sinifə qoşul</span>
+                <div class="btn-spinner"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── EXAM AREA ── -->
+    <div class="page exam-layout" id="pg-exam" style="display:none;">
+
+        <!-- Sol: İmtahan məlumatları -->
+        <aside class="exam-sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-label">İmtahan</div>
+                <div class="sidebar-value" id="sideRoomTitle">—</div>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">Dil</div>
+                <div class="sidebar-value" id="sideLang">—</div>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">Müddət</div>
+                <div class="sidebar-value" id="sideDuration">—</div>
+            </div>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">Qaydalar</div>
+                <div class="sidebar-rules" id="sideRules">—</div>
+            </div>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">Meyarlar</div>
+                <div class="sidebar-rules" id="sideCriteria">—</div>
+            </div>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">Suallar</div>
+                <div class="sidebar-rules" id="sideQuestions">—</div>
+            </div>
+        </aside>
+
+        <!-- Sağ: Sual + Kod sahəsi -->
+        <div class="editor-area">
+            <div class="editor-toolbar">
+                <div class="editor-title">
+                    <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    Kod Redaktoru
+                </div>
+                <div class="toolbar-right">
+                    <span class="char-count" id="charCount">0 simvol</span>
+                    <button class="btn-clear" onclick="clearCode()" title="Hamısını təmizlə">
+                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="alert alert-error" id="submitAlert" style="margin:0 0 0px;">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <span id="submitAlertText">Xəta.</span>
+            </div>
+
+            <!-- Sual redaktorları -->
+            <div class="questions-scroll-area">
+                <div id="questionsContainer">
+                    <!-- JS tərəfindən doldurulur -->
+                </div>
+            </div>
+
+            <!-- ── NAVİQASİYA DÜYMƏLƏRİ ── -->
+            <div id="navArea">
+                <button class="btn-nav" id="btnPrevQ" onclick="prevQuestion()" disabled>
+                    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                    Əvvəlki sual
+                </button>
+                <span id="qNavCounter">1 / 1</span>
+                <button class="btn-nav" id="btnNextQ" onclick="nextQuestion()" disabled>
+                    Növbəti sual
+                    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+
+            <!-- Footer: Təslim et -->
+            <div class="editor-footer">
+                <div class="footer-info">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Kodunuzu tam yazandan sonra təslim edin. Yalnız bir dəfə təslim etmək mümkündür.
+                </div>
+                <button class="btn-submit" id="submitBtn" onclick="confirmSubmit()">
+                    <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span class="btn-text">Təslim et</span>
+                    <div class="btn-spinner"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── SUBMITTED ── -->
+    <div class="page" id="pg-done" style="display:none;">
+        <div class="center-card">
+            <div class="card-icon green">
+                <svg viewBox="0 0 24 24">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+            <h2>Təslim Edildi!</h2>
+            <p class="card-desc">
+                İşiniz qəbul edildi. AI sistemi tərəfindən qiymətləndirilir.<br/>
+                Nəticənizi müəlliminizə soruşun.
+            </p>
+            <div class="done-info" id="doneInfo">—</div>
+            <button class="btn-primary" onclick="goHome()" style="margin-top:8px;">
+                <span class="btn-text">Ana səhifəyə qayıt</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── TIME UP ── -->
+    <div class="page" id="pg-timeup" style="display:none;">
+        <div class="center-card">
+            <div class="card-icon amber">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <h2>Vaxt Bitdi!</h2>
+            <p class="card-desc">İmtahan müddəti başa çatdı. İşiniz avtomatik olaraq göndərildi.</p>
+            <button class="btn-primary" onclick="goHome()">
+                <span class="btn-text">Ana səhifəyə qayıt</span>
+            </button>
+        </div>
+    </div>
+
+</main>
+
+<!-- ═══════════════ CONFIRM MODAL ═══════════════ -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="confirm-card">
+        <div class="confirm-icon">
+            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h3>İmtahanı Bitir?</h3>
+        <p>Kodunuzu təslim etmək istədiyinizə əminsiniz?<br/><strong>Bu əməliyyat geri alına bilməz.</strong></p>
+        <div class="confirm-actions">
+            <button class="btn-cancel" onclick="closeConfirm()">Ləğv et</button>
+            <button class="btn-confirm" id="confirmBtn" onclick="submitWork()">
+                <span class="btn-text">Bəli, təslim et</span>
+                <div class="btn-spinner"></div>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="js/student.js"></script>
+</body>
+</html>

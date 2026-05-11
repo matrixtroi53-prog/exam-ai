@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExamAI — Müəllim Kabineti</title>
+    <link rel="stylesheet" href="css/teacher.css" />
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="sidebar-logo">
+            <svg viewBox="0 0 24 24">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/>
+                <path d="M6 12v5c0 2.21 2.686 4 6 4s6-1.79 6-4v-5"/>
+            </svg>
+        </div>
+        <span class="sidebar-brand-name">ExamAI</span>
+    </div>
+
+    <div class="sidebar-profile">
+        <div class="profile-avatar" id="sidebarAvatar">M</div>
+        <div class="profile-info">
+            <div class="profile-name" id="sidebarName">Müəllim</div>
+            <div class="profile-role">Müəllim</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-label">Əsas</div>
+
+        <button class="nav-item active" onclick="showSection('overview', this)">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            İcmal
+        </button>
+
+        <button class="nav-item" onclick="showSection('rooms', this)">
+            <svg viewBox="0 0 24 24">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            Siniflər
+            <span class="nav-badge" id="roomCountBadge">0</span>
+        </button>
+
+        <button class="nav-item" onclick="showSection('results', this)">
+            <svg viewBox="0 0 24 24">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Nəticələr
+        </button>
+
+        <button class="nav-item" onclick="showSection('grades', this)">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            Qiymətlər
+        </button>
+
+        <div class="nav-label">Hesab</div>
+
+        <button class="nav-item" onclick="showSection('profile', this)">
+            <svg viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            Profil
+        </button>
+    </nav>
+
+    <div class="sidebar-footer">
+        <button class="btn-logout" onclick="logout()">
+            <svg viewBox="0 0 24 24">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Çıxış
+        </button>
+    </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main-wrap">
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="menu-toggle" onclick="toggleSidebar()">
+                <svg viewBox="0 0 24 24">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            <span class="page-title" id="topbarTitle">İcmal</span>
+        </div>
+        <div class="topbar-right">
+            <button class="topbar-btn" title="Bildirişlər">
+                <svg viewBox="0 0 24 24">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notif-dot"></span>
+            </button>
+            <button class="topbar-btn" title="Sinif yarat" onclick="openCreateRoomModal()">
+                <svg viewBox="0 0 24 24">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <!-- ─────── OVERVIEW ─────── -->
+        <section class="page-section active" id="section-overview">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Xoş gəlmisiniz! 👋</div>
+                    <div class="section-desc">Bugünkü fəaliyyətinizin icmalı</div>
+                </div>
+                <button class="btn btn-primary" onclick="openCreateRoomModal()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span class="btn-text">Yeni sinif</span>
+                </button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="statRooms">0</div>
+                        <div class="stat-label">Ümumi siniflər</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="statSubmissions">0</div>
+                        <div class="stat-label">Ümumi işlər</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="statActive">0</div>
+                        <div class="stat-label">Aktiv siniflər</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon soft">
+                        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="statFlags">0</div>
+                        <div class="stat-label">Şübhəli işlər</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Son siniflər</span>
+                    <button class="btn btn-ghost btn-sm" onclick="showSection('rooms', document.querySelector('[data-section=rooms]'))">Hamısı</button>
+                </div>
+                <div class="card-body" id="overviewRoomsList">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        <h3>Sinif yoxdur</h3><p>Yeni sinif yaradaraq başlayın.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─────── ROOMS ─────── -->
+        <section class="page-section" id="section-rooms">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Siniflər</div>
+                    <div class="section-desc">Bütün yaradılmış sinifləriniz</div>
+                </div>
+                <button class="btn btn-primary" onclick="openCreateRoomModal()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span class="btn-text">Yeni sinif</span>
+                </button>
+            </div>
+            <div class="rooms-grid" id="roomsGrid">
+                <div class="empty-state" style="grid-column:1/-1">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <h3>Hələ sinif yoxdur</h3><p>İlk sinfinizi yaradın.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─────── RESULTS ─────── -->
+        <section class="page-section" id="section-results">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Nəticələr</div>
+                    <div class="section-desc">AI tərəfindən yoxlanılmış imtahan nəticələri</div>
+                </div>
+            </div>
+            <div class="card" style="margin-bottom:20px;">
+                <div class="card-body" style="padding:16px 20px;">
+                    <div class="filter-bar">
+                        <div class="search-input-wrap">
+                            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" class="form-control" placeholder="Şagird axtar..." oninput="filterResults(this.value)" />
+                        </div>
+                        <select class="form-control" onchange="filterByRoom(this.value)" id="roomFilter" style="width:auto;">
+                            <option value="">Bütün siniflər</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="results-table-wrap">
+                <table class="results-table">
+                    <thead>
+                    <tr>
+                        <th>Şagird</th><th>Sinif</th><th>Tarix</th>
+                        <th>Bal</th><th>AI Qiymət</th><th>Xəbərdarlıqlar</th><th></th>
+                    </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                    <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--gray-400);">Hələ nəticə yoxdur.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ─────── GRADES ─────── -->
+        <section class="page-section" id="section-grades">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Qiymətlər</div>
+                    <div class="section-desc">Şagird işlərinə qiymət verin</div>
+                </div>
+            </div>
+            <div class="card" style="margin-bottom:20px;">
+                <div class="card-body" style="padding:16px 20px;">
+                    <div class="filter-bar">
+                        <div class="search-input-wrap">
+                            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" class="form-control" placeholder="Şagird axtar..."
+                                   oninput="filterGradesByStudent(this.value)" />
+                        </div>
+                        <select class="form-control" id="gradesRoomFilter"
+                                onchange="filterGradesByRoom(this.value)" style="width:auto;">
+                            <option value="">Bütün siniflər</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="results-table-wrap">
+                <table class="results-table">
+                    <thead>
+                    <tr>
+                        <th>Şagird / Sinif</th>
+                        <th>AI Qiyməti</th>
+                        <th>Müəllim Qiyməti</th>
+                        <th>Kod</th>
+                    </tr>
+                    </thead>
+                    <tbody id="gradesTableBody">
+                    <tr><td colspan="4" style="text-align:center;padding:40px;color:var(--gray-400);">Hələ nəticə yoxdur.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ─────── PROFILE ─────── -->
+        <section class="page-section" id="section-profile">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Profil</div>
+                    <div class="section-desc">Şəxsi məlumatlarınızı idarə edin</div>
+                </div>
+            </div>
+            <div class="card profile-page-card">
+                <div class="profile-banner">
+                    <div class="profile-avatar-lg" id="profileAvatarLg" onclick="document.getElementById('avatarInput').click()" style="cursor:pointer;" title="Şəkil dəyiş">M</div>
+                    <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+                </div>
+                <div class="profile-info-section">
+                    <div class="profile-full-name" id="profileFullName">—</div>
+                    <div class="profile-email" id="profileEmailDisplay">—</div>
+                </div>
+                <div class="divider"></div>
+                <div class="profile-edit-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Ad</label>
+                            <input type="text" class="form-control" id="editFirstName" placeholder="Adınız" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Soyad</label>
+                            <input type="text" class="form-control" id="editLastName" placeholder="Soyadınız" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editEmail" placeholder="email@example.com" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Yeni şifrə <span style="color:var(--gray-400);font-weight:400;">(istəyə bağlı)</span></label>
+                        <input type="password" class="form-control" id="editPassword" placeholder="••••••••" />
+                    </div>
+                    <div style="display:flex;gap:10px;margin-top:4px;">
+                        <button class="btn btn-primary" onclick="saveProfile()">
+                            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            <span class="btn-text">Yadda saxla</span>
+                            <div class="btn-spinner"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<!-- ═══ MODAL: Sinif yarat ═══ -->
+<div class="modal-overlay" id="createRoomModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Yeni sinif yarat</span>
+            <button class="modal-close" onclick="closeModal('createRoomModal')">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Sinif adı *</label>
+                <input type="text" class="form-control" id="roomName" placeholder="Məs: 10-A Riyaziyyat" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Fənn</label>
+                <input type="text" class="form-control" id="roomSubject" placeholder="Məs: Riyaziyyat, Fizika..." />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">İmtahan tarixi *</label>
+                    <input type="datetime-local" class="form-control" id="examDate" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Müddət (dəq) *</label>
+                    <input type="number" class="form-control" id="examDuration" placeholder="60" min="1" max="300" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Qiymətləndirmə meyarları *</label>
+                <textarea class="form-control" id="examCriteria" placeholder="Məs: Hər düzgün cavab 10 xal..." style="min-height:80px;"></textarea>
+                <span class="form-hint">AI bu meyarlar əsasında şagird işlərini yoxlayacaq</span>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Qaydalar</label>
+                <textarea class="form-control" id="examRules" placeholder="Məs: Orijinal kod yazın, internet qadağandır..." style="min-height:60px;"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Suallar</label>
+                <div class="questions-list" id="questionsList"></div>
+                <div class="add-question-row" style="margin-top:10px;">
+                    <textarea class="form-control" id="newQuestionInput" placeholder="Yeni sual daxil edin..." style="min-height:60px;flex:1;"></textarea>
+                    <button class="btn btn-outline" onclick="addQuestion()" style="align-self:flex-end;white-space:nowrap;">
+                        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Əlavə et
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('createRoomModal')">Ləğv et</button>
+            <button class="btn btn-primary" id="createRoomBtn" onclick="createRoom()">
+                <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span class="btn-text">Sinif yarat</span>
+                <div class="btn-spinner"></div>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL: Sinif detalları ═══ -->
+<div class="modal-overlay" id="roomDetailModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title" id="detailRoomName">Sinif detalları</span>
+            <button class="modal-close" onclick="closeModal('roomDetailModal')">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body" id="roomDetailBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-danger btn-sm" id="deleteRoomBtn">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                Sil
+            </button>
+            <button class="btn btn-ghost" onclick="closeModal('roomDetailModal')">Bağla</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL: Nəticə detalı ═══ -->
+<div class="modal-overlay" id="resultDetailModal">
+    <div class="modal" style="max-width:620px;">
+        <div class="modal-header">
+            <span class="modal-title" id="resultDetailTitle">İş detalları</span>
+            <button class="modal-close" onclick="closeModal('resultDetailModal')">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body" id="resultDetailBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('resultDetailModal')">Bağla</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL: Qiymət detalı ═══ -->
+<div class="modal-overlay" id="gradeDetailModal">
+    <div class="modal" style="max-width:640px;">
+        <div class="modal-header">
+            <span class="modal-title" id="gradeDetailTitle">Şagird kodu</span>
+            <button class="modal-close" onclick="closeModal('gradeDetailModal')">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body" id="gradeDetailBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('gradeDetailModal')">Bağla</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/teacher.js"></script>
+</body>
+</html>
